@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6b3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Hayvan Defteri</title>
+<style>
+  :root{
+    --yesil:#2f6b3a; --yesil2:#e6f0e3; --zemin:#f6f3ec; --kart:#fff; --yazi:#1f2a1f; --soluk:#6b7468;
+    --kirmizi:#b3261e; --sari:#fff4cc; --sari2:#8a6a00; --cizgi:#e2ddd0;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--zemin);color:var(--yazi);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px}
+  header{position:sticky;top:0;z-index:5;background:var(--yesil);color:#fff;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+  header h1{font-size:21px;margin:0;flex:1}
+  header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:16px}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;overscroll-behavior-y:none}
+  button{cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+  button:active{filter:brightness(.92);transform:scale(.98)}
+  @media (min-width:520px){ html{background:#d9d4c7} body{box-shadow:0 0 30px rgba(0,0,0,.15)} }
+  main{padding:12px 12px 110px}
+  .kart{background:var(--kart);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.06);border:1px solid var(--cizgi)}
+  .uyari{background:var(--sari);border-color:#f0dc8a;color:var(--sari2)}
+  .uyari b{color:#5c4600}
+  input,select,textarea{width:100%;font-size:18px;padding:12px;border:1px solid #cfc8b8;border-radius:10px;background:#fff;color:var(--yazi);font-family:inherit}
+  textarea{min-height:80px}
+  label{display:block;font-size:15px;color:var(--soluk);margin:12px 0 4px}
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:600;background:var(--yesil);color:#fff;margin-top:14px}
+  .btn.ikincil{background:var(--yesil2);color:var(--yesil)}
+  .btn.tehlike{background:#fbe9e7;color:var(--kirmizi)}
+  .hayvan{display:flex;align-items:center;gap:12px;cursor:pointer}
+  .rozet{min-width:54px;height:54px;border-radius:12px;background:var(--yesil2);color:var(--yesil);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;padding:0 6px;text-align:center}
+  .hayvan .bilgi{flex:1;min-width:0}
+  .hayvan .ust{font-weight:700;font-size:19px}
+  .hayvan .alt{color:var(--soluk);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bos{text-align:center;color:var(--soluk);padding:30px 10px}
+  .baslik{font-size:15px;color:var(--soluk);margin:16px 4px 8px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+  .hizli{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+  .hizli button{border:1px solid var(--cizgi);background:#fff;border-radius:12px;padding:12px 4px;font-size:15px;font-weight:600;color:var(--yazi)}
+  .hizli button span{display:block;font-size:26px;margin-bottom:2px}
+  .olay{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid var(--cizgi);padding:12px 0}
+  .olay:last-child{border-bottom:0}
+  .olay .ikon{font-size:26px;line-height:1}
+  .olay .ic{flex:1}
+  .olay .tarih{font-weight:700}
+  .olay .ac{color:var(--soluk);font-size:16px;white-space:pre-wrap}
+  .olay .sil{border:0;background:none;color:var(--soluk);font-size:22px;padding:0 4px}
+  .etiket{display:inline-block;font-size:13px;background:var(--yesil2);color:var(--yesil);border-radius:6px;padding:2px 7px;margin-top:4px;font-weight:600}
+  .etiket.kirmizi{background:#fbe9e7;color:var(--kirmizi)}
+  nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--cizgi);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+  nav button{flex:1;border:0;background:none;padding:10px 0 12px;font-size:14px;color:var(--soluk);font-weight:600}
+  nav button span{display:block;font-size:24px}
+  nav button.aktif{color:var(--yesil)}
+  nav .arti span{background:var(--yesil);color:#fff;width:48px;height:48px;border-radius:50%;margin:-22px auto 2px;line-height:48px;font-size:30px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  .geri{background:none;border:0;color:var(--yesil);font-size:18px;font-weight:600;padding:6px 0;margin-bottom:6px}
+  .satir{display:flex;gap:10px}.satir>*{flex:1}
+  .detay-bas{font-size:24px;font-weight:800}
+  .detay-alt{color:var(--soluk);margin-top:4px;line-height:1.5}
+  .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 18px;border-radius:12px;font-size:16px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+  .toast.goster{opacity:1}
+  .yaklasan{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f0dc8a;cursor:pointer}
+  .yaklasan:last-child{border-bottom:0}
+  .kucuk{font-size:15px;color:var(--soluk);line-height:1.5}
+  /* Kurulum karşılama ekranı */
+  #kur{position:fixed;inset:0;z-index:30;background:var(--yesil);color:#fff;display:none;overflow:auto}
+  #kur.acik{display:block}
+  #kur .ic{max-width:480px;margin:0 auto;padding:calc(30px + env(safe-area-inset-top)) 22px 30px;text-align:center}
+  #kur .logo{width:110px;height:110px;border-radius:26px;margin:10px auto 14px;display:block;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  #kur h2{font-size:28px;margin:0 0 6px}
+  #kur p{font-size:19px;line-height:1.45;margin:10px 0}
+  #kur .buyuk{display:block;width:100%;border:0;border-radius:16px;padding:20px;font-size:22px;font-weight:800;background:#fff;color:var(--yesil);margin-top:22px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  #kur .adim{background:rgba(255,255,255,.14);border-radius:14px;padding:14px 16px;text-align:left;font-size:19px;line-height:1.5;margin-top:12px}
+  #kur .adim b.no{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:#fff;color:var(--yesil);margin-right:8px}
+  #kur .gec{background:none;border:0;color:rgba(255,255,255,.8);font-size:16px;margin-top:22px;text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="baslik">🐄 Hayvan Defteri</h1>
+</header>
+<main id="ekran"></main>
+<nav id="alt">
+  <button data-git="liste" class="aktif"><span>📋</span>Hayvanlar</button>
+  <button data-git="yeni" class="arti"><span>+</span>Hayvan Ekle</button>
+  <button data-git="yedek"><span>💾</span>Yedek</button>
+</nav>
+<div class="toast" id="toast"></div>
+<input type="file" id="dosya" accept=".json,application/json,text/plain" hidden>
+<div id="kur"><div class="ic" id="kurIc"></div></div>
+
+<script>
+"use strict";
+/* ============ VERİ ============ */
+const ANAHTAR = "hayvanDefteri_v1";
+const SNAP = "hayvanDefteri_gunluk";     // son 7 günün otomatik kopyaları
+const TIPLER = {
+  asi:    {ad:"Aşı",        ikon:"💉"},
+  igne:   {ad:"İğne / İlaç",ikon:"💊"},
+  tohum:  {ad:"Tohumlama",  ikon:"🧬"},
+  dogum:  {ad:"Doğum",      ikon:"🍼"},
+  muayene:{ad:"Muayene",    ikon:"🩺"},
+  not:    {ad:"Not",        ikon:"📝"}
+};
+const TURLER = ["İnek","Düve","Buzağı","Dana","Boğa / Tosun","Koyun","Kuzu","Keçi","Oğlak","Diğer"];
+const GEBELIK = t => (["Koyun","Keçi","Kuzu","Oğlak"].includes(t) ? 150 : 283);
+
+let V = yukle();
+
+function bos(){ return {hayvanlar:[], olaylar:[], sonYedek:null, surum:1}; }
+function yukle(){
+  try{
+    const s = localStorage.getItem(ANAHTAR);
+    if(s){ const d = JSON.parse(s); if(d && Array.isArray(d.hayvanlar)) return d; }
+  }catch(e){}
+  // ana kayıt bozuksa en son günlük kopyadan dön
+  try{
+    const sn = JSON.parse(localStorage.getItem(SNAP)||"[]");
+    if(sn.length) return sn[sn.length-1].veri;
+  }catch(e){}
+  return bos();
+}
+function kaydet(){
+  try{
+    localStorage.setItem(ANAHTAR, JSON.stringify(V));
+    gunlukKopya();
+  }catch(e){ alert("KAYDEDİLEMEDİ! Telefon hafızası dolu olabilir. Hemen 'Yedek' bölümünden yedek alın."); }
+}
+function gunlukKopya(){
+  const bugun = bugunStr();
+  let sn = [];
+  try{ sn = JSON.parse(localStorage.getItem(SNAP)||"[]"); }catch(e){}
+  sn = sn.filter(x=>x.gun!==bugun);
+  sn.push({gun:bugun, veri:V});
+  while(sn.length>7) sn.shift();
+  try{ localStorage.setItem(SNAP, JSON.stringify(sn)); }catch(e){}
+}
+// Tarayıcıdan "bu verileri silme" izni iste
+if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(()=>{}); }
+
+/* ============ YARDIMCI ============ */
+const $ = s => document.querySelector(s);
+const kimlik = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function bugunStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function trTarih(s){ if(!s) return ""; const [y,m,g]=s.split("-"); return `${g}.${m}.${y}`; }
+function gunEkle(s,n){ const d=new Date(s+"T12:00:00"); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function gunFark(s){ return Math.round((new Date(s+"T12:00:00") - new Date(bugunStr()+"T12:00:00"))/864e5); }
+function yas(s){
+  if(!s) return "";
+  const g = -gunFark(s); if(g<0) return "";
+  if(g<60) return g+" günlük";
+  const ay = Math.floor(g/30.44); if(ay<24) return ay+" aylık";
+  return Math.floor(g/365.25)+" yaşında";
+}
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("goster"); clearTimeout(toast.z); toast.z=setTimeout(()=>t.classList.remove("goster"),2200); }
+const hayvan = id => V.hayvanlar.find(h=>h.id===id);
+const olaylari = id => V.olaylar.filter(o=>o.hayvanId===id).sort((a,b)=>b.tarih.localeCompare(a.tarih)||b.olusma-a.olusma);
+const isim = h => h ? (h.kupe ? h.kupe : "") + (h.ad ? (h.kupe?" – ":"")+h.ad : "") || "İsimsiz" : "?";
+
+// Son tohumlamadan sonra doğum olmadıysa beklenen doğum
+function beklenenDogum(h){
+  const ol = olaylari(h.id);
+  const sonT = ol.find(o=>o.tip==="tohum");
+  if(!sonT) return null;
+  const sonD = ol.find(o=>o.tip==="dogum");
+  if(sonD && sonD.tarih>=sonT.tarih) return null;
+  return gunEkle(sonT.tarih, GEBELIK(h.tur));
+}
+
+/* ============ EKRANLAR ============ */
+let arama = "";
+function git(ekran, id){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("aktif", b.dataset.git===ekran));
+  history.replaceState(null,"","#"+ekran+(id?"/"+id:""));
+  window.scrollTo(0,0);
+  ({liste:listeEkrani, yeni:()=>hayvanFormu(), duzenle:()=>hayvanFormu(id), detay:()=>detayEkrani(id), yedek:yedekEkrani})[ekran]?.();
+}
+
+function yedekUyarisi(){
+  if(!V.hayvanlar.length) return "";
+  const g = V.sonYedek ? -gunFark(V.sonYedek) : null;
+  if(g!==null && g<7) return "";
+  return `<div class="kart uyari" onclick="git('yedek')">⚠️ <b>${g===null?"Hiç yedek alınmadı.":"Son yedek "+g+" gün önce."}</b><br>Telefon bozulursa kaybolmasın: dokun, yedeği WhatsApp'a gönder.</div>`;
+}
+
+function listeEkrani(){
+  $("#baslik").textContent = "🐄 Hayvan Defteri";
+  let html = kurBandi() + yedekUyarisi();
+
+  // Yaklaşan doğumlar
+  const yak = V.hayvanlar.map(h=>({h, t:beklenenDogum(h)})).filter(x=>x.t && gunFark(x.t)<=45).sort((a,b)=>a.t.localeCompare(b.t));
+  if(yak.length){
+    html += `<div class="kart uyari"><b>🍼 Yaklaşan doğumlar</b>`+ yak.map(x=>{
+      const f=gunFark(x.t);
+      return `<div class="yaklasan" onclick="git('detay','${x.h.id}')"><span>${esc(isim(x.h))}</span><span>${trTarih(x.t)} · <b>${f<0? (-f)+" gün geçti" : f===0?"BUGÜN":f+" gün kaldı"}</b></span></div>`;
+    }).join("")+`</div>`;
+  }
+
+  html += `<input id="ara" type="search" placeholder="🔍 Küpe no veya isim ara" value="${esc(arama)}" style="margin-bottom:10px">`;
+  html += `<div id="liste"></div>`;
+  $("#ekran").innerHTML = html;
+  $("#ara").addEventListener("input", e=>{ arama=e.target.value; listeyiCiz(); });
+  listeyiCiz();
+}
+function listeyiCiz(){
+  const q = arama.trim().toLocaleLowerCase("tr");
+  const hs = V.hayvanlar.filter(h=>!q || (h.kupe+" "+h.ad+" "+h.tur).toLocaleLowerCase("tr").includes(q))
+    .sort((a,b)=>(a.kupe||a.ad||"").localeCompare(b.kupe||b.ad||"","tr",{numeric:true}));
+  if(!V.hayvanlar.length){
+    $("#liste").innerHTML = `<div class="bos">Henüz hayvan yok.<br><br>Aşağıdaki <b>+</b> düğmesiyle ilk hayvanı ekle.</div>`;
+    return;
+  }
+  if(!hs.length){ $("#liste").innerHTML = `<div class="bos">Bulunamadı.</div>`; return; }
+  $("#liste").innerHTML = `<div class="baslik">${hs.length} hayvan</div>` + hs.map(h=>{
+    const son = olaylari(h.id)[0];
+    const bd = beklenenDogum(h);
+    return `<div class="kart hayvan" onclick="git('detay','${h.id}')">
+      <div class="rozet">${esc(h.kupe ? h.kupe.slice(-4) : "🐄")}</div>
+      <div class="bilgi">
+        <div class="ust">${esc(isim(h))}</div>
+        <div class="alt">${esc(h.tur||"")}${h.dogum?" · "+yas(h.dogum):""}${son?" · "+TIPLER[son.tip].ikon+" "+trTarih(son.tarih):""}</div>
+        ${bd?`<span class="etiket">Gebe · doğum ${trTarih(bd)}</span>`:""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function hayvanFormu(id){
+  const h = id ? hayvan(id) : {kupe:"",ad:"",tur:"İnek",cinsiyet:"Dişi",dogum:"",anne:"",not:""};
+  if(!h) return git("liste");
+  $("#baslik").textContent = id ? "✏️ Hayvanı Düzenle" : "➕ Yeni Hayvan";
+  $("#ekran").innerHTML = `
+    ${id?`<button class="geri" onclick="git('detay','${id}')">‹ Geri</button>`:""}
+    <div class="kart">
+      <label>Küpe numarası</label><input id="f_kupe" value="${esc(h.kupe)}" placeholder="Örn: TR42 0001234567">
+      <label>İsmi (isteğe bağlı)</label><input id="f_ad" value="${esc(h.ad)}" placeholder="Örn: Sarıkız">
+      <div class="satir">
+        <div><label>Türü</label><select id="f_tur">${TURLER.map(t=>`<option ${t===h.tur?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div><label>Cinsiyet</label><select id="f_cins">${["Dişi","Erkek"].map(t=>`<option ${t===h.cinsiyet?"selected":""}>${t}</option>`).join("")}</select></div>
+      </div>
+      <label>Doğum tarihi</label><input id="f_dogum" type="date" value="${esc(h.dogum)}">
+      <label>Annesi (küpe no)</label><input id="f_anne" value="${esc(h.anne)}">
+      <label>Not</label><textarea id="f_not">${esc(h.not)}</textarea>
+      <button class="btn" id="kaydetBtn">Kaydet</button>
+      ${id?`<button class="btn tehlike" onclick="hayvanSil('${id}')">Bu hayvanı sil</button>`:""}
+    </div>`;
+  $("#kaydetBtn").onclick = ()=>{
+    const v = {kupe:$("#f_kupe").value.trim(), ad:$("#f_ad").value.trim(), tur:$("#f_tur").value, cinsiyet:$("#f_cins").value,
+               dogum:$("#f_dogum").value, anne:$("#f_anne").value.trim(), not:$("#f_not").value.trim()};
+    if(!v.kupe && !v.ad){ toast("Küpe no veya isim yaz"); return; }
+    if(v.kupe && V.hayvanlar.some(x=>x.kupe===v.kupe && x.id!==id)){ if(!confirm("Bu küpe numarası başka bir hayvanda da var. Yine de kaydedilsin mi?")) return; }
+    if(id){ Object.assign(h,v); }
+    else { v.id=kimlik(); v.olusma=Date.now(); V.hayvanlar.push(v); id=v.id; }
+    kaydet(); toast("Kaydedildi ✓"); git("detay",id);
+  };
+}
+
+function hayvanSil(id){
+  const h = hayvan(id);
+  if(!confirm(`"${isim(h)}" ve tüm kayıtları SİLİNECEK. Emin misin?`)) return;
+  if(!confirm("Son kez soruyorum: geri alınamaz. Silinsin mi?")) return;
+  V.hayvanlar = V.hayvanlar.filter(x=>x.id!==id);
+  V.olaylar = V.olaylar.filter(o=>o.hayvanId!==id);
+  kaydet(); toast("Silindi"); git("liste");
+}
+
+function detayEkrani(id){
+  const h = hayvan(id); if(!h) return git("liste");
+  $("#baslik").textContent = "🐄 "+(h.kupe||h.ad);
+  const ol = olaylari(id);
+  const bd = beklenenDogum(h);
+  const yavrular = V.hayvanlar.filter(x=>h.kupe && x.anne===h.kupe);
+  $("#ekran").innerHTML = `
+    <button class="geri" onclick="git('liste')">‹ Tüm hayvanlar</button>
+    <div class="kart">
+      <div class="detay-bas">${esc(isim(h))}</div>
+      <div class="detay-alt">
+        ${esc(h.tur)} · ${esc(h.cinsiyet)}${h.dogum?`<br>Doğum: ${trTarih(h.dogum)} (${yas(h.dogum)})`:""}
+        ${h.anne?`<br>Annesi: ${esc(h.anne)}`:""}
+        ${yavrular.length?`<br>Yavruları: ${yavrular.map(y=>`<a href="#" onclick="git('detay','${y.id}');return false">${esc(isim(y))}</a>`).join(", ")}`:""}
+        ${h.not?`<br>📝 ${esc(h.not)}`:""}
+      </div>
+      ${bd?`<div class="etiket ${gunFark(bd)<0?"kirmizi":""}" style="font-size:15px;margin-top:10px">🍼 Tahmini doğum: ${trTarih(bd)} (${gunFark(bd)<0?(-gunFark(bd))+" gün geçti":gunFark(bd)+" gün kaldı"})</div>`:""}
+      <button class="btn ikincil" style="padding:10px;font-size:16px" onclick="git('duzenle','${id}')">✏️ Bilgileri düzenle</button>
+    </div>
+    <div class="baslik">Kayıt ekle</div>
+    <div class="hizli">
+      ${Object.entries(TIPLER).map(([k,t])=>`<button onclick="olayFormu('${id}','${k}')"><span>${t.ikon}</span>${t.ad}</button>`).join("")}
+    </div>
+    <div class="baslik">Geçmiş (${ol.length})</div>
+    <div class="kart">${ol.length? ol.map(o=>`
+      <div class="olay">
+        <div class="ikon">${TIPLER[o.tip].ikon}</div>
+        <div class="ic">
+          <div class="tarih">${trTarih(o.tarih)} · ${TIPLER[o.tip].ad}</div>
+          ${o.aciklama?`<div class="ac">${esc(o.aciklama)}</div>`:""}
+          ${o.tip==="tohum"?`<span class="etiket">Tahmini doğum: ${trTarih(gunEkle(o.tarih,GEBELIK(h.tur)))}</span>`:""}
+        </div>
+        <button class="sil" onclick="olayDuzenle('${o.id}')" aria-label="Düzenle">⋯</button>
+      </div>`).join("") : `<div class="bos" style="padding:14px">Henüz kayıt yok. Yukarıdan ekle.</div>`}
+    </div>`;
+}
+
+const IPUCU = {
+  asi:"Hangi aşı? Örn: Şap, Brusella, LSD, 4'lü karma",
+  igne:"Hangi ilaç? Örn: Antibiyotik, vitamin, parazit",
+  tohum:"Boğa / sperma adı, tohumlayan kişi",
+  dogum:"Kolay mı zor mu? Notlar",
+  muayene:"Veteriner ne dedi?",
+  not:"Not yaz"
+};
+function olayFormu(hid, tip, oid){
+  const h = hayvan(hid);
+  const o = oid ? V.olaylar.find(x=>x.id===oid) : {tip, tarih:bugunStr(), aciklama:""};
+  tip = o.tip;
+  const t = TIPLER[tip];
+  $("#baslik").textContent = t.ikon+" "+t.ad;
+  window.scrollTo(0,0);
+  $("#ekran").innerHTML = `
+    <button class="geri" onclick="git('detay','${hid}')">‹ ${esc(isim(h))}</button>
+    <div class="kart">
+      <div class="detay-bas">${t.ikon} ${t.ad}</div>
+      <div class="kucuk">${esc(isim(h))}</div>
+      <label>Tarih</label><input id="o_tarih" type="date" value="${o.tarih}">
+      <label>Açıklama</label><textarea id="o_ac" placeholder="${esc(IPUCU[tip])}">${esc(o.aciklama)}</textarea>
+      ${tip==="dogum" && !oid ? `
+        <div class="kart" style="background:var(--yesil2);margin-top:14px">
+          <b>🐮 Yavruyu da kaydet</b> <span class="kucuk">(isteğe bağlı)</span>
+          <label>Yavrunun küpe no</label><input id="y_kupe">
+          <label>Yavrunun ismi</label><input id="y_ad">
+          <label>Cinsiyet</label><select id="y_cins"><option value="">— kaydetme —</option><option>Dişi</option><option>Erkek</option></select>
+        </div>` : ""}
+      <button class="btn" id="oKaydet">Kaydet</button>
+      ${oid?`<button class="btn tehlike" id="oSil">Bu kaydı sil</button>`:""}
+    </div>`;
+  $("#oKaydet").onclick = ()=>{
+    const tarih = $("#o_tarih").value;
+    if(!tarih){ toast("Tarih seç"); return; }
+    if(oid){ o.tarih=tarih; o.aciklama=$("#o_ac").value.trim(); }
+    else {
+      V.olaylar.push({id:kimlik(), hayvanId:hid, tip, tarih, aciklama:$("#o_ac").value.trim(), olusma:Date.now()});
+      if(tip==="dogum"){
+        const yk=$("#y_kupe").value.trim(), ya=$("#y_ad").value.trim(), yc=$("#y_cins").value;
+        if(yk||ya||yc){
+          const yavruTur = ["Koyun","Kuzu"].includes(h.tur)?"Kuzu":["Keçi","Oğlak"].includes(h.tur)?"Oğlak":"Buzağı";
+          V.hayvanlar.push({id:kimlik(), kupe:yk, ad:ya||(yk?"":"Yavru"), tur:yavruTur, cinsiyet:yc||"Dişi", dogum:tarih, anne:h.kupe||h.ad, not:"", olusma:Date.now()});
+          toast("Doğum ve yavru kaydedildi ✓");
+        }
+      }
+    }
+    kaydet(); if(!$("#toast").classList.contains("goster")) toast("Kaydedildi ✓");
+    git("detay",hid);
+  };
+  if(oid) $("#oSil").onclick = ()=>{
+    if(!confirm("Bu kayıt silinsin mi?")) return;
+    V.olaylar = V.olaylar.filter(x=>x.id!==oid); kaydet(); toast("Silindi"); git("detay",hid);
+  };
+}
+function olayDuzenle(oid){ const o=V.olaylar.find(x=>x.id===oid); if(o) olayFormu(o.hayvanId,o.tip,oid); }
+
+/* ============ YEDEK ============ */
+function yedekEkrani(){
+  $("#baslik").textContent = "💾 Yedek";
+  const g = V.sonYedek ? -gunFark(V.sonYedek) : null;
+  $("#ekran").innerHTML = `
+    <div class="kart ${g===null||g>=7?"uyari":""}">
+      <b>Son yedek:</b> ${g===null?"hiç alınmadı":g===0?"bugün ✓":g+" gün önce"}<br>
+      <span class="kucuk">${V.hayvanlar.length} hayvan, ${V.olaylar.length} kayıt</span>
+    </div>
+    <div class="kart">
+      <b>1) Yedek al</b>
+      <div class="kucuk">Tüm kayıtlar tek dosya olur. Açılan menüden <b>WhatsApp</b>'ı seçip kendine (veya bir yakınına) gönder. Telefon kaybolsa bile o dosyayla her şey geri gelir.<br>Haftada bir yapman yeterli.</div>
+      <button class="btn" onclick="yedekAl()">📤 Yedek al ve gönder</button>
+    </div>
+    <div class="kart">
+      <b>2) Yedekten geri yükle</b>
+      <div class="kucuk">Yeni telefonda veya veriler silinirse: WhatsApp'tan yedek dosyasını indir, sonra buradan seç.</div>
+      <button class="btn ikincil" onclick="$('#dosya').click()">📥 Yedek dosyası seç</button>
+    </div>
+    <div class="kart">
+      <b>Excel'e aktar</b>
+      <div class="kucuk">Tüm kayıtları tablo olarak (Excel'de açılır) paylaş.</div>
+      <button class="btn ikincil" onclick="excelAl()">📊 Tablo olarak paylaş</button>
+    </div>
+    <div class="kart kucuk">
+      ℹ️ Kayıtlar bu telefonda saklanır, internet gerekmez. Uygulamanın tarayıcı verilerini temizleme — temizlenirse yedek dosyasından geri yüklenir.
+    </div>`;
+}
+async function dosyaPaylas(icerik, ad, tur){
+  const blob = new Blob([icerik], {type:tur});
+  const file = new File([blob], ad, {type:tur});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title:ad}); return true; }
+    catch(e){ if(e.name==="AbortError") return false; }
+  }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=ad;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+  return true;
+}
+async function yedekAl(){
+  const veri = JSON.stringify({uygulama:"HayvanDefteri", tarih:new Date().toISOString(), ...V, sonYedek:bugunStr()}, null, 1);
+  const ok = await dosyaPaylas(veri, `hayvan-yedek-${bugunStr()}.json`, "application/json");
+  if(ok){ V.sonYedek = bugunStr(); kaydet(); toast("Yedek hazır ✓"); yedekEkrani(); }
+}
+$("#dosya").addEventListener("change", async e=>{
+  const f = e.target.files[0]; e.target.value=""; if(!f) return;
+  try{
+    const d = JSON.parse(await f.text());
+    if(!d || !Array.isArray(d.hayvanlar) || !Array.isArray(d.olaylar)) throw 0;
+    if(!confirm(`Yedekte ${d.hayvanlar.length} hayvan, ${d.olaylar.length} kayıt var.\n\nŞu anki veriler bu yedekle DEĞİŞTİRİLSİN mi?\n(Şu anki veriler yine de günlük kopyada saklanır.)`)) return;
+    gunlukKopya();
+    try{ localStorage.setItem(ANAHTAR+"_geriYuklemeOncesi", JSON.stringify(V)); }catch(_){}
+    V = {hayvanlar:d.hayvanlar, olaylar:d.olaylar, sonYedek:d.sonYedek||bugunStr(), surum:1};
+    kaydet(); toast("Yedek yüklendi ✓"); git("liste");
+  }catch(err){ alert("Bu dosya geçerli bir yedek değil."); }
+});
+function excelAl(){
+  const satir = r => r.map(x=>`"${String(x??"").replace(/"/g,'""')}"`).join(";");
+  const rows = [satir(["Küpe No","İsim","Tür","Kayıt","Tarih","Açıklama"])];
+  V.olaylar.slice().sort((a,b)=>a.tarih.localeCompare(b.tarih)).forEach(o=>{
+    const h=hayvan(o.hayvanId)||{};
+    rows.push(satir([h.kupe,h.ad,h.tur,TIPLER[o.tip].ad,trTarih(o.tarih),o.aciklama]));
+  });
+  rows.push(""); rows.push(satir(["HAYVANLAR"]));
+  rows.push(satir(["Küpe No","İsim","Tür","Cinsiyet","Doğum","Annesi","Not"]));
+  V.hayvanlar.forEach(h=>rows.push(satir([h.kupe,h.ad,h.tur,h.cinsiyet,trTarih(h.dogum),h.anne,h.not])));
+  dosyaPaylas("﻿"+rows.join("\r\n"), `hayvan-kayitlari-${bugunStr()}.csv`, "text/csv");
+}
+
+/* ============ TELEFONA KURULUM ============ */
+// Akış (Android): Telefona Kur → (WhatsApp içindeyse) otomatik Chrome'a geç → Chrome "Yükle?" sorar → bitti
+const UA = navigator.userAgent;
+const IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+const ANDROID = /Android/i.test(UA);
+const KURULU = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const CHROMEDA = new URLSearchParams(location.search).has("c");   // Chrome'a biz geçirdiysek
+const ADRES = location.host + location.pathname.replace(/index\.html$/,"");
+let kurulumIstegi = null;
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault(); kurulumIstegi = e;
+  // Kurulum ekranı açıksa "Yükle" düğmesini hemen göster
+  if($("#kur").classList.contains("acik") && !IOS) kurEkrani("hazir");
+});
+window.addEventListener("appinstalled", ()=>{ kurEkrani("bitti"); });
+
+function chromeLinki(){
+  const hedef = ADRES+"?c=1";
+  return "intent://"+hedef+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent("https://"+hedef)+";end";
+}
+function kurEkrani(durum){
+  const k = $("#kur");
+  if(durum===false){ k.classList.remove("acik"); return; }
+  if((durum===undefined || durum==="chromeMenu") && kurulumIstegi) durum="hazir";
+  let ic = `<img class="logo" src="icon-512.png" alt=""><h2>Hayvan Defteri</h2>`;
+  const gec = `<button class="gec" onclick="kurGec()">Kurmadan devam et</button>`;
+
+  if(durum==="bitti"){
+    ic += `<p>✅ <b>Kuruldu!</b></p>
+      <div class="adim">Telefonun ana ekranına <b>🐄 Hayvan Defteri</b> simgesi geldi.<br><br>Bundan sonra hep <b>o simgeden</b> aç.</div>
+      <button class="buyuk" onclick="kurEkrani(false)">Tamam</button>`;
+  }
+  else if(durum==="hazir"){
+    ic += `<p>Aşağıdaki düğmeye bas, çıkan soruda <b>"Yükle"</b> de.</p>
+      <button class="buyuk" onclick="kurBas()">📲 Telefona Kur</button>${gec}`;
+  }
+  else if(IOS){
+    ic += `<p>iPhone'a kurmak için:</p>
+      <div class="adim"><b class="no">1</b>Ekranın <b>en altındaki</b> <span style="font-size:26px;vertical-align:middle">⬆️</span> simgesine bas<br>
+        <span style="font-size:16px">(Yoksa köşedeki <b>pusulaya 🧭</b> bas, sonra ⬆️'ye bas)</span></div>
+      <div class="adim"><b class="no">2</b><b>"Ana Ekrana Ekle"</b>ye bas</div>
+      <div class="adim"><b class="no">3</b><b>"Ekle"</b>ye bas. Bitti!</div>${gec}`;
+  }
+  else if(durum==="chromeMenu"){
+    // Chrome'dayız ama Chrome henüz soru penceresini hazırlamadı
+    ic += `<p>Neredeyse bitti!</p>
+      <div class="adim" style="text-align:center">Ekranın <b>en üstünde, sağ köşede</b> üst üste 3 nokta var: <b style="font-size:28px">⋮</b><br>Ona bas.</div>
+      <div class="adim" style="text-align:center"><b>"Ana ekrana ekle"</b> veya <b>"Uygulamayı yükle"</b> yazısına bas, sonra <b>"Yükle"</b> de.</div>
+      <p class="kucuk" style="color:rgba(255,255,255,.8)">Ya da biraz bekle: bu ekranda kendiliğinden <b>"Telefona Kur"</b> düğmesi çıkacak.</p>${gec}`;
+  }
+  else {
+    ic += `<p>Hayvanların aşı, iğne, tohumlama ve doğum defteri.</p>
+      <button class="buyuk" onclick="kurBas()">📲 Telefona Kur</button>${gec}`;
+  }
+  $("#kurIc").innerHTML = ic;
+  k.classList.add("acik");
+}
+async function kurBas(){
+  if(IOS){ kurEkrani("ios"); return; }
+  if(kurulumIstegi){
+    const ist = kurulumIstegi; kurulumIstegi = null;
+    ist.prompt();
+    const r = await ist.userChoice;
+    kurEkrani(r.outcome==="accepted" ? "bitti" : "ilk");
+    return;
+  }
+  // Soru penceresi yok: büyük ihtimalle WhatsApp'ın içindeyiz → Chrome'da aç
+  if(ANDROID && !CHROMEDA){ location.href = chromeLinki(); return; }
+  kurEkrani("chromeMenu");
+}
+function kurGec(){
+  sessionStorage.setItem("hd_gec","1"); kurEkrani(false);
+  if(location.hash.startsWith("#liste")||!location.hash) git("liste");
+}
+function kurBandi(){
+  if(KURULU()) return "";
+  return `<div class="kart" style="background:var(--yesil);color:#fff;cursor:pointer;border:0" onclick="kurEkrani()">📲 <b>Telefona kur</b> — ana ekrana simge koy, internetsiz çalışsın</div>`;
+}
+
+/* ============ BAŞLAT ============ */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>git(b.dataset.git));
+(function(){
+  const [e,id] = location.hash.slice(1).split("/");
+  git(["detay","duzenle"].includes(e)&&id ? e : (["liste","yeni","yedek"].includes(e)?e:"liste"), id);
+  if(!KURULU() && (CHROMEDA || (!sessionStorage.getItem("hd_gec") && (ANDROID||IOS)))) kurEkrani(CHROMEDA?"chromeMenu":undefined);
+})();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
+}
+</script>
+</body>
+</html>
